@@ -66,7 +66,6 @@ stickers.forEach(s => {
   $("#stickers").append(el);
 });
 
-// 貼紙預設放大為 2 倍（原本 64px -> 128px），並同步將大小滑桿最大值設為 440
 function addSticker(sticker) {
   let el = document.createElement("img");
   el.src = sticker.src;
@@ -80,7 +79,6 @@ function addSticker(sticker) {
   select(el);
 }
 
-// 照片預設寬度上限放大為 2 倍（原本 190px -> 380px）
 function addPhoto(file) {
   if (photos.length >= 2) {
     alert("最多放入 2 張照片，請先移除一張。");
@@ -229,6 +227,28 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+// 取得目前背景設定（支援純色與漸層）
+function drawPhotoAreaBackground(ctx, x, y, w, h) {
+  const activeSwatch = $(".swatch.active");
+  const idx = activeSwatch ? $$(".swatch").indexOf(activeSwatch) : 0;
+  const bgVal = backgrounds[idx] ? backgrounds[idx][1] : getComputedStyle(photoArea).backgroundColor;
+
+  if (bgVal && bgVal.includes("linear-gradient(135deg,#f8dce4,#f7eadb)")) {
+    const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+    grad.addColorStop(0, "#f8dce4");
+    grad.addColorStop(1, "#f7eadb");
+    ctx.fillStyle = grad;
+  } else if (bgVal && bgVal.includes("linear-gradient(135deg,#d6dff0,#e7e1f4)")) {
+    const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+    grad.addColorStop(0, "#d6dff0");
+    grad.addColorStop(1, "#e7e1f4");
+    ctx.fillStyle = grad;
+  } else {
+    ctx.fillStyle = getComputedStyle(photoArea).backgroundColor || "#f4e8e2";
+  }
+  ctx.fillRect(x, y, w, h);
+}
+
 $("#downloadBtn").onclick = async () => {
   const scale = 3, canvas = document.createElement("canvas");
   canvas.width = 350 * scale;
@@ -236,45 +256,54 @@ $("#downloadBtn").onclick = async () => {
   const ctx = canvas.getContext("2d");
   ctx.scale(scale, scale);
 
-  let bg = getComputedStyle(photoArea).backgroundColor;
-  ctx.fillStyle = getComputedStyle(paper).backgroundColor;
+  // 拍立得底紙（邏輯尺寸 350 x 440）
+  ctx.fillStyle = getComputedStyle(paper).backgroundColor || "#ffffff";
   ctx.fillRect(0, 0, 350, 440);
+
+  // 照片區域（邏輯座標：left 16, top 16, width 318, height 330）
+  const areaX = 16, areaY = 16, areaW = 318, areaH = 330;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(16, 16, 318, 330);
+  ctx.rect(areaX, areaY, areaW, areaH);
   ctx.clip();
-  ctx.fillStyle = bg;
-  ctx.fillRect(16, 16, 318, 330);
+  drawPhotoAreaBackground(ctx, areaX, areaY, areaW, areaH);
 
+  // 依照 z-index 由低到高繪製元素
   const elements = [...photoArea.children].sort((a, b) => (parseInt(a.style.zIndex) || 0) - (parseInt(b.style.zIndex) || 0));
 
   for (const el of elements) {
-    let x = parseFloat(el.style.left) || 0, y = parseFloat(el.style.top) || 0;
-    ctx.save();
-    ctx.translate(x + (el.offsetWidth || 40) / 2, y + (el.offsetHeight || 40) / 2);
-    ctx.rotate((parseFloat(el.dataset.rotate) || 0) * Math.PI / 180);
+    if (el.tagName !== "IMG") continue;
+    try {
+      const im = await loadImage(el.src);
+      const ratio = (im.naturalWidth && im.naturalHeight) ? (im.naturalHeight / im.naturalWidth) : 1;
+      const w = parseFloat(el.style.width) || el.clientWidth || 128;
+      const h = w * ratio;
 
-    if (el.tagName === "IMG") {
-      try {
-        let im = await loadImage(el.src);
-        let w = parseFloat(el.style.width) || im.width;
-        let h = w * im.height / im.width;
-        ctx.drawImage(im, -w / 2, -h / 2, w, h);
-      } catch (err) {
-        console.warn("圖片載入失敗:", el.src);
-      }
+      // 以 #photoArea 左上角為原點，加上 areaX/areaY 對應到整張拍立得畫布
+      const x = areaX + (parseFloat(el.style.left) || 0);
+      const y = areaY + (parseFloat(el.style.top) || 0);
+      const deg = parseFloat(el.dataset.rotate) || 0;
+
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.rotate(deg * Math.PI / 180);
+      ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    } catch (err) {
+      console.warn("圖片載入失敗:", el.src);
     }
-    ctx.restore();
   }
   ctx.restore();
 
-  const cap = $("#caption").innerText;
-  ctx.fillStyle = style === "maid" ? "#956c60" : "#725c54";
-  ctx.font = "17px serif";
+  // 底部文字說明
+  const cap = $("#caption").innerText.trim();
+  ctx.fillStyle = style === "maid" ? "#956c60" : "#b36f79";
+  ctx.font = '17px "Shippori Mincho", serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(cap.slice(0, 36), 175, 390);
 
+  // 邊框
   const active = $(".frame-choice.active");
   if (active) {
     let i = $$(".frame-choice").indexOf(active);
