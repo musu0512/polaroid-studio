@@ -9,15 +9,19 @@ const backgrounds = [
   ["星夜藍", "linear-gradient(135deg,#d6dff0,#e7e1f4)"]
 ];
 
+// 依照 GitHub 截圖的路徑 (assest/decorations/) 與 10 個檔案更新
 const stickers = [
   { name: "蝴蝶結", src: "assets/decorations/bow.png" },
-  { name: "愛心", src: "assets/decorations/heart.png" },
+  { name: "酷酷", src: "assets/decorations/cool.png" },
+  { name: "可愛", src: "assets/decorations/cute.png" },
   { name: "青蛙", src: "assets/decorations/frog.png" },
-  { name: "蛋糕", src: "assets/decorations/cake.png" },
-  { name: "緞帶", src: "assets/decorations/ribbon.png" },
-  { name: "兔子", src: "assets/decorations/rabbit.png" }
+  { name: "愛心", src: "assets/decorations/heart.png" },
+  { name: "卡哇伊", src: "assets/decorations/kawaii.png" },
+  { name: "推角", src: "assets/decorations/oshi.png" },
+  { name: "兔子", src: "assets/decorations/rabbit.png" },
+  { name: "小蝴蝶結", src: "assets/decorations/smallbow.png" },
+  { name: "草莓", src: "assets/decorations/strawberry.png" }
 ];
-
 const frameNames = ["細白框", "粉色框", "雙線框", "圓角框", "蕾絲感", "虛線框", "金色框", "愛心角", "星星角", "粗白框", "奶茶框", "紫色框"];
 const frameStyles = [
   "border:8px solid #fff", "border:8px solid #f1c8c9", "border:5px double #c99d91", "border:8px solid #fff;border-radius:18px",
@@ -53,7 +57,6 @@ frameNames.forEach((n, i) => {
   $("#frames").append(el);
 });
 
-// 1. 渲染貼紙選單：在按鈕內放入 <img> 預覽圖
 stickers.forEach(s => {
   let el = document.createElement("button");
   el.className = "sticker";
@@ -63,7 +66,6 @@ stickers.forEach(s => {
   $("#stickers").append(el);
 });
 
-// 2. 加入貼紙到畫布：改為建立 <img> 元素
 function addSticker(sticker) {
   let el = document.createElement("img");
   el.src = sticker.src;
@@ -138,7 +140,6 @@ function makeSelectable(el) {
   });
 }
 
-// 3. 選取物件時讀取寬度 (照片與圖片貼紙現在都使用 style.width)
 function select(el) {
   if (selected) selected.classList.remove("selected");
   selected = el;
@@ -171,7 +172,6 @@ function startDrag(e) {
   el.addEventListener("pointerup", end);
 }
 
-// 4. 調整大小：照片與圖片貼紙統一調整 width
 $("#sizeRange").oninput = e => {
   if (!selected) return;
   selected.style.width = e.target.value + "px";
@@ -223,7 +223,6 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// 5. 下載輸出：將貼紙當成圖片 (IMG) 繪製到 Canvas 上
 $("#downloadBtn").onclick = async () => {
   const scale = 3, canvas = document.createElement("canvas");
   canvas.width = 350 * scale;
@@ -241,7 +240,6 @@ $("#downloadBtn").onclick = async () => {
   ctx.fillStyle = bg;
   ctx.fillRect(16, 16, 318, 330);
 
-  // 依照 z-index 排序確保圖層前後順序正確
   const elements = [...photoArea.children].sort((a, b) => (parseInt(a.style.zIndex) || 0) - (parseInt(b.style.zIndex) || 0));
 
   for (const el of elements) {
@@ -289,7 +287,7 @@ $("#downloadBtn").onclick = async () => {
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     let im = new Image();
-    im.crossOrigin = "anonymous"; // 避免部分圖片匯出 Canvas 時發生跨域污染
+    im.crossOrigin = "anonymous";
     im.onload = () => resolve(im);
     im.onerror = reject;
     im.src = src;
