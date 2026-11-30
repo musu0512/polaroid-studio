@@ -9,7 +9,6 @@ const backgrounds = [
   ["星夜藍", "linear-gradient(135deg,#d6dff0,#e7e1f4)"]
 ];
 
-// 依照 GitHub 截圖的路徑 (assest/decorations/) 與 10 個檔案更新
 const stickers = [
   { name: "蝴蝶結", src: "assets/decorations/bow.png" },
   { name: "酷酷", src: "assets/decorations/cool.png" },
@@ -22,6 +21,7 @@ const stickers = [
   { name: "小蝴蝶結", src: "assets/decorations/smallbow.png" },
   { name: "草莓", src: "assets/decorations/strawberry.png" }
 ];
+
 const frameNames = ["細白框", "粉色框", "雙線框", "圓角框", "蕾絲感", "虛線框", "金色框", "愛心角", "星星角", "粗白框", "奶茶框", "紫色框"];
 const frameStyles = [
   "border:8px solid #fff", "border:8px solid #f1c8c9", "border:5px double #c99d91", "border:8px solid #fff;border-radius:18px",
@@ -66,18 +66,21 @@ stickers.forEach(s => {
   $("#stickers").append(el);
 });
 
+// 貼紙預設放大為 2 倍（原本 64px -> 128px），並同步將大小滑桿最大值設為 440
 function addSticker(sticker) {
   let el = document.createElement("img");
   el.src = sticker.src;
   el.alt = sticker.name;
   el.className = "sticker-element";
   el.dataset.kind = "sticker";
-  el.style.cssText = `left:${35 + Math.random() * 180}px;top:${35 + Math.random() * 220}px;width:64px;z-index:${++z}`;
+  $("#sizeRange").max = 440;
+  el.style.cssText = `left:${35 + Math.random() * 140}px;top:${35 + Math.random() * 180}px;width:128px;z-index:${++z}`;
   photoArea.append(el);
   makeSelectable(el);
   select(el);
 }
 
+// 照片預設寬度上限放大為 2 倍（原本 190px -> 380px）
 function addPhoto(file) {
   if (photos.length >= 2) {
     alert("最多放入 2 張照片，請先移除一張。");
@@ -88,7 +91,9 @@ function addPhoto(file) {
     img.className = "photo-element";
     img.dataset.kind = "photo";
     img.dataset.name = file.name;
-    img.style.cssText = `width:${Math.min(190, img.naturalWidth)}px;left:${photos.length ? 125 : 25}px;top:55px;z-index:${++z}`;
+    $("#sizeRange").max = 440;
+    const initW = Math.min(380, img.naturalWidth);
+    img.style.cssText = `width:${initW}px;left:${photos.length ? 90 : 15}px;top:40px;z-index:${++z}`;
     photoArea.append(img);
     makeSelectable(img);
     photos.push({ url, name: file.name, el: img });
@@ -145,8 +150,9 @@ function select(el) {
   selected = el;
   if (el) el.classList.add("selected");
   $("#selectedInfo").textContent = el ? (el.dataset.kind === "photo" ? "已選取照片" : "已選取配件") : "選取照片或配件後可調整";
-  let w = el ? parseFloat(el.style.width) || 64 : 100;
-  $("#sizeRange").value = Math.max(30, Math.min(220, w));
+  $("#sizeRange").max = 440;
+  let w = el ? parseFloat(el.style.width) || 128 : 100;
+  $("#sizeRange").value = Math.max(30, Math.min(440, w));
   $("#rotateRange").value = el ? (parseFloat(el.dataset.rotate) || 0) : 0;
 }
 
