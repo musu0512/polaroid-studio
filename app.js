@@ -10,15 +10,23 @@ const backgrounds = [
 ];
 
 const stickers = [
+  { name: "裝飾 1", src: "assets/decorations/1.png" },
+  { name: "裝飾 2", src: "assets/decorations/2.png" },
+  { name: "裝飾 3", src: "assets/decorations/3.png" },
+  { name: "裝飾 4", src: "assets/decorations/4.png" },
+  { name: "裝飾 5", src: "assets/decorations/5.png" },
   { name: "蝴蝶結", src: "assets/decorations/bow.png" },
   { name: "酷酷", src: "assets/decorations/cool.png" },
   { name: "可愛", src: "assets/decorations/cute.png" },
   { name: "青蛙", src: "assets/decorations/frog.png" },
   { name: "愛心", src: "assets/decorations/heart.png" },
   { name: "卡哇伊", src: "assets/decorations/kawaii.png" },
+  { name: "閃亮亮", src: "assets/decorations/kira.png" },
   { name: "推角", src: "assets/decorations/oshi.png" },
   { name: "兔子", src: "assets/decorations/rabbit.png" },
+  { name: "圓框／圓形", src: "assets/decorations/round.png" },
   { name: "小蝴蝶結", src: "assets/decorations/smallbow.png" },
+  { name: "禁止／停止", src: "assets/decorations/stop.png" },
   { name: "草莓", src: "assets/decorations/strawberry.png" }
 ];
 
